@@ -73,7 +73,6 @@ func _build_ui() -> void:
 	header.add_child(brand)
 
 	title_label = _label(brand, COPY.EN.title, 25, Color(0.93, 0.96, 1))
-	subtitle_label = _label(brand, "LIVE SAFETY MONITOR", 12, Color(0.52, 0.64, 0.77))
 	
 
 	_add_separator(column)
@@ -103,8 +102,6 @@ func _build_ui() -> void:
 	door_caption = card.get_node("Stack/Caption")
 	door_value = card.get_node("Stack/Value")
 
-	target_label = _label(column, "TRAFFIC: CAR • MOTORCYCLE • BICYCLE", 12, Color(0.55, 0.72, 0.85))
-	target_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_add_separator(column)
 
 	door_button = Button.new()
@@ -194,7 +191,6 @@ func set_door_status(value: String) -> void:
 	door_value.text = value
 
 func set_target_summary(value: String) -> void:
-	target_label.text = value
 
 func _state_text(state: String) -> String:
 	var words: Dictionary = COPY[current_language]
