@@ -120,9 +120,9 @@ func _build_vehicle() -> void:
 func _build_targets() -> void:
 	target_root = Node3D.new()
 	add_child(target_root)
-	_add_target("CAR", Vector3(-4.2, 0, -20), Vector3(0, 0, 5.0), Color(0.12, 0.3, 0.55))
-	_add_target("MOTORCYCLE", Vector3(4.0, 0, 18), Vector3(0, 0, -7.0), Color(0.9, 0.42, 0.12))
-	_add_target("BICYCLE", Vector3(-3.7, 0, 22), Vector3(0, 0, -3.2), Color(0.18, 0.65, 0.38))
+	_add_target("CAR", Vector3(-2.9, 0, -20), Vector3(0, 0, 5.0), Color(0.12, 0.3, 0.55))
+	_add_target("MOTORCYCLE", Vector3(2.9, 0, 18), Vector3(0, 0, -7.0), Color(0.9, 0.42, 0.12))
+	_add_target("BICYCLE", Vector3(-2.9, 0, 22), Vector3(0, 0, -3.2), Color(0.18, 0.65, 0.38))
 
 func _add_target(kind: String, at: Vector3, velocity: Vector3, tint: Color) -> void:
 	var actor := Node3D.new()
@@ -183,13 +183,13 @@ func _on_scenario_requested(scenario: int) -> void:
 		target.set_meta("is_active", scenario != 4)
 		match str(target.get_meta("target_type")):
 			"CAR":
-				target.position = Vector3(-4.2, 0, -20.0 if scenario == 2 else -12.0 if scenario == 3 else -24.0)
+				target.position = Vector3(-2.9, 0, -20.0 if scenario == 2 else -12.0 if scenario == 3 else -24.0)
 				target.set_meta("velocity", Vector3(0, 0, 5.0 if scenario == 1 else 7.0 if scenario == 2 else 11.0))
 			"MOTORCYCLE":
-				target.position = Vector3(4.0, 0, 18.0)
+				target.position = Vector3(2.9, 0, 18.0)
 				target.set_meta("velocity", Vector3(0, 0, -7.0 if scenario != 3 else -12.0))
 			"BICYCLE":
-				target.position = Vector3(-3.7, 0, 22.0)
+				target.position = Vector3(-2.9, 0, 22.0)
 				target.set_meta("velocity", Vector3(0, 0, -3.2 if scenario != 3 else -5.0))
 	safety.set_sensor_health(scenario != 4)
 	if scenario == 4:
