@@ -48,7 +48,8 @@ func evaluate_door(door_name: String, targets: Array, door_position: Vector3) ->
 		var ttc := relative.dot(velocity) / speed_squared
 		if ttc < 0.0 or ttc > WARNING_TTC:
 			continue
-		var miss_distance := (target.global_position + velocity * ttc - door_position).length()
+		var projected_position: Vector3 = target_position + velocity * ttc
+		var miss_distance: float = projected_position.distance_to(door_position)
 		const DOOR_ENVELOPE_RADIUS_M := 2.4
 		if miss_distance > DOOR_ENVELOPE_RADIUS_M:
 			continue
