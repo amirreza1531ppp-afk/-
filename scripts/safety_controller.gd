@@ -5,57 +5,106 @@ signal state_changed(state: String, reason: String)
 
 enum State { SAFE, WARNING, DANGER, SENSOR_FAULT }
 
-var state: State = State.SAFE
-var distance_m: float = 28.0
-var closing_speed_kph: float = 24.0
+const DOOR_NAMES := ["FRONT_LEFT", "FRONT_RIGHT", "REAR_LEFT", "REAR_RIGHT"]
+const WARNING_TTC := 5.0
+const DANGER_TTC := 2.5
+const MAX_RELEVANT_DISTANCE_M := 22.0
+
 var sensor_healthy: bool = true
-var door_interlocked: bool = false
+var door_results: Dictionary = {}
+var state: State = State.SAFE
 
-func evaluate() -> void:
-	var previous := state
+func _ready() -> void:
+	for door_name in DOOR_NAMES:
+		door_results[door_name] = {"state": "SAFE", "reason": "No relevant approaching target.", "distance": -1.0, "closing_speed": 0.0, "ttc": -1.0, "target_type": "NONE"}
+
+func evaluate_door(door_name: String, targets: Array, door_position: Vector3) -> Dictionary:
 	if not sensor_healthy:
-		state = State.SENSOR_FAULT
-	elif distance_m <= 7.0 and closing_speed_kph >= 8.0:
-		state = State.DANGER
-	elif distance_m <= 18.0 and closing_speed_kph >= 4.0:
-		state = State.WARNING
-	else:
-		state = State.SAFE
+		var fault := _result("SENSOR FAULT", "Sensor data unavailable; automatic door inhibition is not authorized in this prototype.", -1.0, 0.0, -1.0, "UNKNOWN")
+		door_results[door_name] = fault
+		_update_global_state()
+		return fault
 
-	door_interlocked = state == State.DANGER or state == State.SENSOR_FAULT
-	if state != previous:
+	var best := _result("SAFE", "No relevant approaching target.", -1.0, 0.0, -1.0, "NONE")
+	var best_severity := 0
+
+	for target in targets:
+		if not is_instance_valid(target) or not target.get("is_active"):
+			continue
+		var target_type := str(target.get("target_type"))
+		if not ["CAR", "MOTORCYCLE", "BICYCLE"].has(target_type):
+			continue
+
+		var relative := door_position - target.global_position
+		var distance := relative.length()
+		if distance < 0.1 or distance > MAX_RELEVANT_DISTANCE_M:
+			continue
+
+		var velocity: Vector3 = target.get("velocity")
+		var closing_speed := velocity.dot(relative.normalized())
+		if closing_speed <= 0.25:
+			continue
+
+		var ttc := distance / closing_speed
+		var candidate_state := "SAFE"
+		var reason := "Target is not predicted to reach this door soon."
+		var severity := 0
+		if ttc <= DANGER_TTC:
+			candidate_state = "DANGER"
+			reason = "%s approaching this door; estimated arrival %.1f s." % [target_type, ttc]
+			severity = 2
+		elif ttc <= WARNING_TTC:
+			candidate_state = "WARNING"
+			reason = "%s approaching this door; estimated arrival %.1f s." % [target_type, ttc]
+			severity = 1
+
+		if severity > best_severity:
+			best_severity = severity
+			best = _result(candidate_state, reason, distance, closing_speed, ttc, target_type)
+
+	door_results[door_name] = best
+	_update_global_state()
+	return best
+
+func set_sensor_health(healthy: bool) -> void:
+	sensor_healthy = healthy
+	if not healthy:
+		for door_name in DOOR_NAMES:
+			door_results[door_name] = _result("SENSOR FAULT", "Sensor data unavailable. Prototype displays fault and does not control a real vehicle door.", -1.0, 0.0, -1.0, "UNKNOWN")
+	_update_global_state()
+
+func _result(status: String, reason: String, distance: float, speed: float, ttc: float, target_type: String) -> Dictionary:
+	return {"state": status, "reason": reason, "distance": distance, "closing_speed": speed, "ttc": ttc, "target_type": target_type}
+
+func _update_global_state() -> void:
+	var next_state := State.SAFE
+	for result in door_results.values():
+		var status: String = result.state
+		if status == "SENSOR FAULT":
+			next_state = State.SENSOR_FAULT
+			break
+		elif status == "DANGER":
+			next_state = State.DANGER
+		elif status == "WARNING" and next_state == State.SAFE:
+			next_state = State.WARNING
+	if next_state != state:
+		state = next_state
 		state_changed.emit(state_name(), state_reason())
-
-func set_scenario(scenario: int) -> void:
-	match scenario:
-		1: # Safe
-			sensor_healthy = true
-			distance_m = 32.0
-			closing_speed_kph = 18.0
-		2: # Warning
-			sensor_healthy = true
-			distance_m = 14.0
-			closing_speed_kph = 22.0
-		3: # Danger
-			sensor_healthy = true
-			distance_m = 4.5
-			closing_speed_kph = 38.0
-		4: # Sensor fault
-			sensor_healthy = false
-			distance_m = 0.0
-			closing_speed_kph = 0.0
-	evaluate()
 
 func state_name() -> String:
 	match state:
-		State.SAFE: return "SAFE"
 		State.WARNING: return "WARNING"
 		State.DANGER: return "DANGER"
-		_: return "SENSOR FAULT"
+		State.SENSOR_FAULT: return "SENSOR FAULT"
+		_: return "SAFE"
 
 func state_reason() -> String:
-	match state:
-		State.SAFE: return "No approaching traffic in the monitored zone."
-		State.WARNING: return "Approaching traffic detected. Driver alert active."
-		State.DANGER: return "Collision risk detected. Door opening inhibited."
-		_: return "Sensor data unavailable. Fail-safe interlock engaged."
+	for door_name in DOOR_NAMES:
+		var result: Dictionary = door_results[door_name]
+		if result.state != "SAFE":
+			return "%s: %s" % [door_name.replace("_", " "), result.reason]
+	return "No approaching car, motorcycle, or bicycle is predicted to enter a door zone."
+
+func get_door_interlocked(_door_name: String) -> bool:
+	# Simulation-only indication. No real vehicle lock or actuator is controlled.
+	return false
