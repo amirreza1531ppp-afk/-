@@ -37,26 +37,29 @@ func evaluate_door(door_name: String, targets: Array, door_position: Vector3) ->
 
 		var relative := door_position - target.global_position
 		var distance := relative.length()
-		if distance < 0.1 or distance > MAX_RELEVANT_DISTANCE_M:
-			continue
-
 		var velocity: Vector3 = target.get_meta("velocity", Vector3.ZERO)
-		var closing_speed := velocity.dot(relative.normalized())
-		if closing_speed <= 0.25:
+		var speed_squared := velocity.length_squared()
+		if distance > MAX_RELEVANT_DISTANCE_M or speed_squared < 0.01:
 			continue
 
-		var ttc := distance / closing_speed
-		var candidate_state := "SAFE"
-		var reason := "Target is not predicted to reach this door soon."
-		var severity := 0
+		# Closest-approach prediction: a target is relevant only when its
+		# projected path intersects the approximate door-opening envelope.
+		var ttc := relative.dot(velocity) / speed_squared
+		if ttc < 0.0 or ttc > WARNING_TTC:
+			continue
+		var miss_distance := (target.global_position + velocity * ttc - door_position).length()
+		const DOOR_ENVELOPE_RADIUS_M := 2.4
+		if miss_distance > DOOR_ENVELOPE_RADIUS_M:
+			continue
+
+		var closing_speed := velocity.length()
+		var candidate_state := "WARNING"
+		var reason := "%s path may enter this door zone in %.1f s (miss distance %.1f m)." % [target_type, ttc, miss_distance]
+		var severity := 1
 		if ttc <= DANGER_TTC:
 			candidate_state = "DANGER"
-			reason = "%s approaching this door; estimated arrival %.1f s." % [target_type, ttc]
+			reason = "%s path is predicted to intersect this door zone in %.1f s." % [target_type, ttc]
 			severity = 2
-		elif ttc <= WARNING_TTC:
-			candidate_state = "WARNING"
-			reason = "%s approaching this door; estimated arrival %.1f s." % [target_type, ttc]
-			severity = 1
 
 		if severity > best_severity:
 			best_severity = severity
