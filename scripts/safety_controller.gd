@@ -35,8 +35,9 @@ func evaluate_door(door_name: String, targets: Array, door_position: Vector3) ->
 		if not ["CAR", "MOTORCYCLE", "BICYCLE"].has(target_type):
 			continue
 
-		var relative := door_position - target.global_position
-		var distance := relative.length()
+		var target_position: Vector3 = target.global_position
+		var relative: Vector3 = door_position - target_position
+		var distance: float = relative.length()
 		var velocity: Vector3 = target.get_meta("velocity", Vector3.ZERO)
 		var speed_squared := velocity.length_squared()
 		if distance > MAX_RELEVANT_DISTANCE_M or speed_squared < 0.01:
