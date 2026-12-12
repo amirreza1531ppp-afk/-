@@ -1,0 +1,12 @@
+key,en,fa
+app_title,SMART DOOR GUARD,محافظ هوشمند در
+subtitle,VEHICLE EXIT SAFETY,ایمنی خروج از خودرو
+system_status,SYSTEM STATUS,وضعیت سیستم
+approach_distance,APPROACH DISTANCE,فاصله خودروی نزدیک‌شونده
+closing_speed,CLOSING SPEED,سرعت نزدیک‌شدن
+door_interlock,DOOR INTERLOCK,قفل ایمنی در
+request_door_open,REQUEST DOOR OPEN,درخواست بازکردن در
+safe,SAFE,ایمن
+warning,WARNING,هشدار
+danger,DANGER,خطر
+sensor_fault,SENSOR FAULT,خرابی حسگر
