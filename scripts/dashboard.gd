@@ -21,6 +21,7 @@ var speed_caption: Label
 var ttc_caption: Label
 var door_caption: Label
 var target_label: Label
+var demo_doors_open := false
 
 const COPY := {
 	"EN": {"title":"SMART DOOR GUARD","subtitle":"FOUR-DOOR EXIT SAFETY SIMULATION","status":"OVERALL SAFETY STATUS","distance":"NEAREST THREAT DISTANCE","speed":"CLOSING SPEED","ttc":"ESTIMATED ARRIVAL","door":"DOOR MONITORING","open":"DEMO: OPEN / CLOSE ALL DOORS","safe":"SAFE","warning":"WARNING","danger":"DANGER","fault":"SENSOR FAULT"},
@@ -105,7 +106,7 @@ func _build_ui() -> void:
 	door_button = Button.new()
 	door_button.text = COPY.EN.open
 	door_button.custom_minimum_size.y = 34
-	door_button.pressed.connect(func(): door_request.emit(true))
+	door_button.pressed.connect(_toggle_demo_doors)
 	column.add_child(door_button)
 
 	var scenarios := HBoxContainer.new()
@@ -119,6 +120,10 @@ func _build_ui() -> void:
 		button.add_theme_font_size_override("font_size", 9)
 		button.pressed.connect(func(index := i): scenario_requested.emit(index))
 		scenarios.add_child(button)
+
+func _toggle_demo_doors() -> void:
+	demo_doors_open = not demo_doors_open
+	door_request.emit(demo_doors_open)
 
 func _label(parent: Node, value: String, size: int, color: Color) -> Label:
 	var label := Label.new()
