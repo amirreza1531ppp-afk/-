@@ -23,6 +23,7 @@ Open this folder in Godot 4.8 and press **F6** on `scenes/main.tscn`, or import 
 
 ## Controls
 - **Space:** request door open / close.
+- The traffic vehicle moves automatically; distance, closing speed, TTC, and safety state update live.
 - **1:** safe scenario.
 - **2:** warning scenario.
 - **3:** danger scenario.
