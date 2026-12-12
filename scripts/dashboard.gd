@@ -72,19 +72,16 @@ func _build_ui() -> void:
 	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(brand)
 
-	title_label = _label(brand, COPY.EN.title, 17, Color(0.93, 0.96, 1))
-	subtitle_label = _label(brand, COPY.EN.subtitle, 10, Color(0.52, 0.64, 0.77))
-	var language_button := Button.new()
-	language_button.text = "EN / FA"
-	language_button.pressed.connect(_toggle_language)
-	header.add_child(language_button)
+	title_label = _label(brand, COPY.EN.title, 25, Color(0.93, 0.96, 1))
+	subtitle_label = _label(brand, "LIVE SAFETY MONITOR", 12, Color(0.52, 0.64, 0.77))
+	
 
 	_add_separator(column)
-	section_label = _label(column, COPY.EN.status, 9, Color(0.48, 0.6, 0.72))
-	status_label = _label(column, "SAFE", 25, Color(0.22, 0.88, 0.56))
-	reason_label = _label(column, "No relevant approaching target.", 10, Color(0.66, 0.73, 0.82))
+	section_label = _label(column, COPY.EN.status, 13, Color(0.48, 0.6, 0.72))
+	status_label = _label(column, "SAFE", 36, Color(0.22, 0.88, 0.56))
+	reason_label = _label(column, "No approaching traffic detected.", 15, Color(0.66, 0.73, 0.82))
 	reason_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	reason_label.custom_minimum_size.y = 34
+	reason_label.custom_minimum_size.y = 42
 
 	_add_separator(column)
 	var metrics := GridContainer.new()
@@ -106,13 +103,14 @@ func _build_ui() -> void:
 	door_caption = card.get_node("Stack/Caption")
 	door_value = card.get_node("Stack/Value")
 
-	target_label = _label(column, "CAR 1   MOTORCYCLE 1   BICYCLE 1", 9, Color(0.55, 0.72, 0.85))
+	target_label = _label(column, "TRAFFIC: CAR • MOTORCYCLE • BICYCLE", 12, Color(0.55, 0.72, 0.85))
 	target_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_add_separator(column)
 
 	door_button = Button.new()
 	door_button.text = COPY.EN.open
-	door_button.custom_minimum_size.y = 34
+	door_button.custom_minimum_size.y = 38
+	door_button.add_theme_font_size_override("font_size", 14)
 	door_button.pressed.connect(_toggle_demo_doors)
 	column.add_child(door_button)
 
@@ -126,15 +124,15 @@ func _build_ui() -> void:
 		var button := Button.new()
 		button.text = labels[i - 1]
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size = Vector2(0, 42)
-		button.add_theme_font_size_override("font_size", 9)
+		button.custom_minimum_size = Vector2(0, 30)
+		button.add_theme_font_size_override("font_size", 11)
 		button.pressed.connect(func(index := i): scenario_requested.emit(index))
 		scenarios.add_child(button)
 
 func _fit_mobile_panel(root: Control, panel: PanelContainer) -> void:
 	var viewport_size := root.size
-	var panel_width := minf(560.0, maxf(280.0, viewport_size.x - 24.0))
-	var panel_height := minf(520.0, maxf(260.0, viewport_size.y - 24.0))
+	var panel_width := minf(440.0, maxf(280.0, viewport_size.x - 24.0))
+	var panel_height := minf(390.0, maxf(240.0, viewport_size.y - 24.0))
 	panel.position = Vector2(12.0, 12.0)
 	panel.size = Vector2(panel_width, panel_height)
 	panel.custom_minimum_size = Vector2(0.0, 0.0)
@@ -162,15 +160,15 @@ func _add_metric(parent: GridContainer, caption: String, value: String) -> Panel
 	style.content_margin_top = 6
 	style.content_margin_bottom = 6
 	card.add_theme_stylebox_override("panel", style)
-	card.custom_minimum_size = Vector2(185, 55)
+	card.custom_minimum_size = Vector2(150, 66)
 	parent.add_child(card)
 	var stack := VBoxContainer.new()
 	stack.name = "Stack"
 	stack.add_theme_constant_override("separation", 2)
 	card.add_child(stack)
-	var caption_label := _label(stack, caption, 9, Color(0.53, 0.64, 0.75))
+	var caption_label := _label(stack, caption, 12, Color(0.53, 0.64, 0.75))
 	caption_label.name = "Caption"
-	var number := _label(stack, value, 15, Color(0.93, 0.96, 1))
+	var number := _label(stack, value, 23, Color(0.93, 0.96, 1))
 	number.name = "Value"
 	return card
 
