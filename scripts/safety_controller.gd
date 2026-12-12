@@ -29,9 +29,9 @@ func evaluate_door(door_name: String, targets: Array, door_position: Vector3) ->
 	var best_severity := 0
 
 	for target in targets:
-		if not is_instance_valid(target) or not target.get("is_active"):
+		if not is_instance_valid(target) or not bool(target.get_meta("is_active", false)): 
 			continue
-		var target_type := str(target.get("target_type"))
+		var target_type := str(target.get_meta("target_type", "UNKNOWN"))
 		if not ["CAR", "MOTORCYCLE", "BICYCLE"].has(target_type):
 			continue
 
@@ -40,7 +40,7 @@ func evaluate_door(door_name: String, targets: Array, door_position: Vector3) ->
 		if distance < 0.1 or distance > MAX_RELEVANT_DISTANCE_M:
 			continue
 
-		var velocity: Vector3 = target.get("velocity")
+		var velocity: Vector3 = target.get_meta("velocity", Vector3.ZERO)
 		var closing_speed := velocity.dot(relative.normalized())
 		if closing_speed <= 0.25:
 			continue
