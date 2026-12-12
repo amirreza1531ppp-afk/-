@@ -130,7 +130,7 @@ func _build_vehicle() -> void:
 func _build_targets() -> void:
 	target_root = Node3D.new()
 	add_child(target_root)
-	_add_target_car(Vector3(0.75, 0.0, -26.0))
+	_add_target_car(Vector3(-0.7, 0.0, -26.0))
 
 func _add_target_car(at: Vector3) -> void:
 	var actor := Node3D.new()
@@ -159,8 +159,8 @@ func _add_target_car(at: Vector3) -> void:
 
 func _door_sensor_position(door_name: String) -> Vector3:
 	match door_name:
-		"FRONT_RIGHT": return Vector3(1.35, 0.85, 0.9)
-		"REAR_RIGHT": return Vector3(1.35, 0.85, -1.0)
+		"FRONT_RIGHT": return Vector3(1.65, 0.85, 0.9)
+		"REAR_RIGHT": return Vector3(1.65, 0.85, -1.0)
 		"FRONT_LEFT": return Vector3(-1.2, 0.85, 0.9)
 		_: return Vector3(-1.2, 0.85, -1.0)
 
@@ -174,16 +174,16 @@ func _on_scenario_requested(scenario: int) -> void:
 	car.set_meta("is_active", scenario != 4)
 	match scenario:
 		1:
-			car.position = Vector3(0.75, 0, -26.0)
+			car.position = Vector3(-0.7, 0, -26.0)
 			car.set_meta("velocity", Vector3(0,0,5.2))
 		2:
-			car.position = Vector3(0.75, 0, -17.0)
+			car.position = Vector3(-0.7, 0, -17.0)
 			car.set_meta("velocity", Vector3(0,0,7.0))
 		3:
-			car.position = Vector3(0.75, 0, -13.0)
+			car.position = Vector3(-0.7, 0, -13.0)
 			car.set_meta("velocity", Vector3(0,0,10.5))
 		4:
-			car.position = Vector3(0.75, 0, -26.0)
+			car.position = Vector3(-0.7, 0, -26.0)
 			car.set_meta("velocity", Vector3.ZERO)
 	safety.set_sensor_health(scenario != 4)
 	dashboard.refresh(safety.state_name(), safety.state_reason())
