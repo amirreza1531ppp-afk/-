@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 	for target in targets:
 		if not is_instance_valid(target):
 			continue
-		target.global_position += target.velocity * delta
+		target.global_position += target.get_meta("velocity") * delta
 		if target.global_position.z > 28.0:
 			target.global_position.z = -28.0
 		elif target.global_position.z < -28.0:
