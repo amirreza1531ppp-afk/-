@@ -24,8 +24,8 @@ var target_label: Label
 var demo_doors_open := false
 
 const COPY := {
-	"EN": {"title":"SMART DOOR GUARD","subtitle":"FOUR-DOOR EXIT SAFETY SIMULATION","status":"OVERALL SAFETY STATUS","distance":"NEAREST THREAT DISTANCE","speed":"CLOSING SPEED","ttc":"ESTIMATED ARRIVAL","door":"DOOR MONITORING","open":"DEMO: OPEN / CLOSE ALL DOORS","safe":"SAFE","warning":"WARNING","danger":"DANGER","fault":"SENSOR FAULT"},
-	"FA": {"title":"SMART DOOR GUARD","subtitle":"شبیه‌سازی ایمنی چهار در خودرو","status":"وضعیت کلی ایمنی","distance":"فاصله نزدیک‌ترین خطر","speed":"سرعت نزدیک‌شدن","ttc":"زمان تخمینی رسیدن","door":"پایش درها","open":"نمایش باز / بسته شدن همه درها","safe":"ایمن","warning":"هشدار","danger":"خطر","fault":"خرابی حسگر"}
+	"EN": {"title":"SMART DOOR GUARD","subtitle":"FOUR-DOOR EXIT SAFETY SIMULATION","status":"OVERALL SAFETY STATUS","distance":"NEAREST THREAT DISTANCE","speed":"CLOSING SPEED","ttc":"ESTIMATED ARRIVAL","door":"DOOR MONITORING","open":"OPEN / CLOSE STREET-SIDE DOOR","safe":"SAFE","warning":"WARNING","danger":"DANGER","fault":"SENSOR FAULT"},
+	"FA": {"title":"SMART DOOR GUARD","subtitle":"شبیه‌سازی ایمنی چهار در خودرو","status":"وضعیت کلی ایمنی","distance":"فاصله نزدیک‌ترین خطر","speed":"سرعت نزدیک‌شدن","ttc":"زمان تخمینی رسیدن","door":"پایش درها","open":"باز / بسته کردن درِ سمت خیابان","safe":"ایمن","warning":"هشدار","danger":"خطر","fault":"خرابی حسگر"}
 }
 
 func setup(controller: Node) -> void:
@@ -116,7 +116,7 @@ func _build_ui() -> void:
 	scenarios.add_theme_constant_override("h_separation", 6)
 	scenarios.add_theme_constant_override("v_separation", 6)
 	column.add_child(scenarios)
-	var labels := ["NORMAL", "TRAFFIC", "HIGH SPEED", "SENSOR FAULT"]
+	var labels := ["NORMAL", "APPROACH", "HIGH SPEED", "SENSOR FAULT"]
 	for i in range(1, 5):
 		var button := Button.new()
 		button.text = labels[i - 1]
@@ -136,7 +136,7 @@ func _fit_mobile_panel(root: Control, panel: PanelContainer) -> void:
 
 func _toggle_demo_doors() -> void:
 	demo_doors_open = not demo_doors_open
-	door_button.text = "DEMO: CLOSE ALL DOORS" if demo_doors_open else COPY[current_language].open
+	door_button.text = "CLOSE STREET-SIDE DOOR" if demo_doors_open else COPY[current_language].open
 	door_request.emit(demo_doors_open)
 
 func _label(parent: Node, value: String, size: int, color: Color) -> Label:
@@ -211,5 +211,5 @@ func _toggle_language() -> void:
 	speed_caption.text = words.speed
 	ttc_caption.text = words.ttc
 	door_caption.text = words.door
-	door_button.text = "DEMO: CLOSE ALL DOORS" if demo_doors_open else words.open
+	door_button.text = "CLOSE STREET-SIDE DOOR" if demo_doors_open else words.open
 	refresh(safety.state_name(), safety.state_reason())
