@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e18"><title>SMART DOOR GUARD | Live Demo</title>
+<style>
+:root{color-scheme:dark;--bg:#080e18;--panel:#101a29;--line:#24364b;--muted:#91a4b9;--white:#eef5ff;--green:#32d58a;--amber:#ffbd4a;--red:#ff5362;--blue:#55b9ee}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 55% 0,#17283c 0,#080e18 58%);color:var(--white);font:14px/1.4 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(1120px,100%);margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:4px 2px 8px}
+.brand{font-size:15px;font-weight:800;letter-spacing:.13em}.sub{color:var(--muted);font-size:10px;letter-spacing:.16em;margin-top:3px}.live{font-size:10px;color:var(--green);letter-spacing:.12em}
+.stage,.dash{background:linear-gradient(145deg,#111d2c,#0b1421);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 18px 55px #0005}
+.stage{min-height:600px;position:relative;display:flex;flex-direction:column}
+.stagehead{display:flex;justify-content:space-between;padding:14px 16px;color:var(--muted);font-size:10px;letter-spacing:.12em}
+.roadview{position:relative;flex:1;min-height:520px;overflow:hidden;background:linear-gradient(180deg,#26394a 0%,#182a37 42%,#0d1b25 100%)}
+.horizon{position:absolute;inset:0;background:linear-gradient(180deg,#71879722 0 25%,transparent 55%);pointer-events:none}
+.road{position:absolute;top:-10%;bottom:-10%;left:50%;width:min(62%,460px);transform:translateX(-50%);background:linear-gradient(90deg,#1c2832,#303c46 50%,#1c2832);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);border-left:1px solid #9db1c233;border-right:1px solid #9db1c233}
+.lane{position:absolute;top:-10%;bottom:-10%;left:50%;width:4px;transform:translateX(-50%);background:repeating-linear-gradient(to bottom,#e8eef0 0 26px,transparent 26px 56px);opacity:.5;animation:laneMove 1.8s linear infinite}
+@keyframes laneMove{to{background-position:0 56px}}
+.car{position:absolute;width:92px;height:154px;border-radius:26px 26px 18px 18px;box-shadow:inset 0 0 0 2px #ffffff22,0 12px 25px #0008;z-index:3}
+.car:before{content:"";position:absolute;left:13px;right:13px;top:24px;height:49px;border-radius:18px 18px 8px 8px;background:linear-gradient(145deg,#9ab3c5aa,#182a3a 75%);border:1px solid #c9e2f044}
+.car:after{content:"";position:absolute;left:8px;right:8px;bottom:15px;height:8px;border-radius:4px;background:#d9e8f4aa;box-shadow:0 -94px 0 -1px #ff5a62}
+.car .wheel{position:absolute;width:10px;height:31px;background:#080b10;border-radius:4px;top:32px;left:-5px;box-shadow:92px 0 #080b10,0 65px #080b10,92px 65px #080b10}
+.ego{left:calc(50% - 130px);bottom:8%;background:linear-gradient(90deg,#667d8c,#b8c5ce 40%,#607482);transform:scale(.88)}
+.traffic{left:calc(50% + 45px);top:-180px;background:linear-gradient(90deg,#12344d,#31678c 45%,#102d44);animation:approach 12s linear infinite}
+@keyframes approach{0%{top:-180px;transform:scale(.48)}100%{top:calc(100% + 170px);transform:scale(1.02)}}
+.door{position:absolute;width:57px;height:55px;left:-49px;top:53px;border:2px solid #d5e4ed;border-radius:8px 2px 2px 8px;transform-origin:right center;transform:perspective(100px) rotateY(-12deg);background:#8da5b566;animation:doorPulse 3s ease-in-out infinite}
+@keyframes doorPulse{0%,100%{transform:perspective(100px) rotateY(-12deg)}50%{transform:perspective(100px) rotateY(-55deg)}}
+.sensor{position:absolute;left:50%;top:48%;width:230px;height:230px;transform:translate(-50%,-50%);border:1px solid #62c5f744;border-radius:50%;box-shadow:0 0 0 35px #62c5f70b,0 0 0 70px #62c5f707;pointer-events:none}
+.roadlabel{position:absolute;bottom:14px;left:14px;color:#d9e7f2a8;font-size:9px;letter-spacing:.15em}
+.dash{padding:16px;display:flex;flex-direction:column;gap:13px}
+.dashhead{display:flex;justify-content:space-between;align-items:center}.eyebrow{font-size:10px;color:var(--muted);letter-spacing:.16em}
+.state{font-size:27px;font-weight:850;letter-spacing:.08em;color:var(--green);margin-top:4px}
+.reason{font-size:11px;color:#a8b7c8;min-height:32px;margin-top:4px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{background:#0b1522;border:1px solid #1d3043;border-radius:10px;padding:12px;min-height:83px}
+.metric label{display:block;color:var(--muted);font-size:9px;letter-spacing:.11em;text-transform:uppercase;margin-bottom:8px}
+.metric strong{font-size:21px;font-variant-numeric:tabular-nums}
+.metric small{font-size:10px;color:#8da3b8;margin-left:3px}
+.bar{height:5px;border-radius:8px;background:#24374a;overflow:hidden}.bar span{display:block;height:100%;width:100%;background:var(--green);transition:width .2s,background .2s}
+.doorstatus{display:flex;justify-content:space-between;align-items:center;background:#0b1522;border:1px solid #1d3043;border-radius:10px;padding:12px}.doorstatus b{font-size:12px}
+button,select{font:inherit;color:var(--white);background:#18283a;border:1px solid #2c435a;border-radius:9px;padding:11px 12px}
+button{cursor:pointer;font-weight:700}button.primary{background:#1b4964;border-color:#287aa3}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.controls button{font-size:10px;padding:10px 5px}
+.footer{font-size:9px;color:#71869b;line-height:1.5}
+@media(max-width:780px){main{grid-template-columns:1fr;padding:10px;gap:10px}.stage{min-height:400px}.roadview{min-height:380px}.dash{order:2}.stage{order:1}header{grid-column:1}.car{width:74px;height:126px}.car .wheel{width:8px;height:26px;box-shadow:74px 0 #080b10,0 52px #080b10,74px 52px #080b10}.traffic{animation-duration:12s}.ego{left:calc(50% - 105px)}.door{width:47px;height:45px;left:-40px;top:42px}}
+</style></head>
+<body><main>
+<header><div><div class="brand">SMART DOOR GUARD</div><div class="sub">VEHICLE EXIT SAFETY SYSTEM · WEB DEMO</div></div><div class="live">● LIVE SIMULATION</div></header>
+<section class="stage"><div class="stagehead"><span>ROAD VIEW / FRONT OBLIQUE</span><span id="scenarioName">AUTO APPROACH</span></div><div class="roadview"><div class="horizon"></div><div class="road"></div><div class="lane"></div><div class="sensor"></div><div class="car ego"><i class="wheel"></i><div class="door"></div></div><div class="car traffic"><i class="wheel"></i></div><div class="roadlabel">SIMULATED ENVIRONMENT · TWO VEHICLES</div></div></section>
+<aside class="dash"><div class="dashhead"><span class="eyebrow">SAFETY MONITOR</span><span class="live">● ACTIVE</span></div>
+<div><div class="eyebrow">SYSTEM STATUS</div><div class="state" id="state">SAFE</div><div class="reason" id="reason">Traffic is outside the monitored door zone.</div></div>
+<div class="bar"><span id="riskbar"></span></div>
+<div class="metrics">
+<div class="metric"><label>Approach distance</label><strong id="distance">42.0</strong><small>m</small></div>
+<div class="metric"><label>Closing speed</label><strong id="speed">7.2</strong><small>km/h</small></div>
+<div class="metric"><label>Time to collision</label><strong id="ttc">21.0</strong><small>s</small></div>
+<div class="metric"><label>Sensor health</label><strong id="sensor">100</strong><small>%</small></div>
+</div>
+<div class="doorstatus"><span class="eyebrow">DOOR INTERLOCK</span><b id="door">READY</b></div>
+<button class="primary" id="doorBtn">REQUEST DOOR OPEN</button>
+<div class="eyebrow">TEST SCENARIOS</div><div class="controls"><button data-mode="auto">AUTO RUN</button><button data-mode="warning">WARNING</button><button data-mode="danger">DANGER</button><button data-mode="fault">SENSOR FAULT</button></div>
+<div class="footer">Demonstration only. Not a certified vehicle safety system. Real-world use requires validated sensors, hazard analysis and automotive safety verification.</div></aside>
+</main>
+<script>
+(()=>{let mode="auto",distance=42,speed=7.2,fault=false,doorOpen=false,last=performance.now();const $=id=>document.getElementById(id);
+function choose(m){mode=m;fault=m==="fault";$("scenarioName").textContent=({auto:"AUTO APPROACH",warning:"WARNING TEST",danger:"DANGER TEST",fault:"SENSOR FAULT"})[m];if(m==="auto"){distance=42;speed=7.2}else if(m==="warning"){distance=17;speed=18}else if(m==="danger"){distance=6.5;speed=32}else{distance=15;speed=14}}
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>choose(b.dataset.mode)));
+$("doorBtn").addEventListener("click",()=>{const blocked=fault||distance<7.5;if(blocked){doorOpen=false;$("door").textContent="LOCKED · FAIL-SAFE"}else{doorOpen=!doorOpen;$("door").textContent=doorOpen?"OPEN":"READY"}});
+function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;if(mode==="auto"){distance-=speed/3.6*dt;if(distance<1.8)distance=42}else if(mode==="warning"||mode==="danger"){distance-=speed/3.6*dt;if(distance<2)distance=mode==="warning"?17:6.5}
+let state,reason,color,risk;if(fault){state="SENSOR FAULT";reason="Sensor signal unavailable. Fail-safe door interlock engaged.";color="var(--red)";risk=100}else if(distance<7.5&&speed>8){state="DANGER";reason="Approaching vehicle in door zone. Door opening inhibited.";color="var(--red)";risk=100}else if(distance<19&&speed>4){state="WARNING";reason="Traffic approaching. Driver alert active.";color="var(--amber)";risk=58}else{state="SAFE";reason="No immediate door-zone conflict detected.";color="var(--green)";risk=Math.max(8,40-distance)}
+$("state").textContent=state;$("state").style.color=color;$("reason").textContent=reason;$("distance").textContent=distance.toFixed(1);$("speed").textContent=speed.toFixed(1);$("ttc").textContent=speed>0?(distance/(speed/3.6)).toFixed(1):"—";$("sensor").textContent=fault?"0":"100";$("riskbar").style.width=risk+"%";$("riskbar").style.background=color;$("door").textContent=(state==="DANGER"||fault)?"LOCKED · FAIL-SAFE":doorOpen?"OPEN":"READY";$("doorBtn").disabled=state==="DANGER"||fault;$("doorBtn").style.opacity=$("doorBtn").disabled?".55":"1";requestAnimationFrame(frame)}
+choose("auto");requestAnimationFrame(frame)})();
+</script></body></html>
