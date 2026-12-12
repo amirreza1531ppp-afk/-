@@ -116,10 +116,18 @@ func _on_door_request(open: bool) -> void:
 func _on_scenario_requested(scenario: int) -> void:
 	safety.set_scenario(scenario)
 	match scenario:
-		1: approaching_vehicle.position.z = -30.0
-		2: approaching_vehicle.position.z = -13.0
-		3: approaching_vehicle.position.z = -4.5
-		4: approaching_vehicle.position.z = -13.0
+		1:
+			approaching_vehicle.position.z = -30.0
+			approaching_vehicle.set("approach_speed", 0.0)
+		2:
+			approaching_vehicle.position.z = -13.0
+			approaching_vehicle.set("approach_speed", 6.1)
+		3:
+			approaching_vehicle.position.z = -4.5
+			approaching_vehicle.set("approach_speed", 10.5)
+		4:
+			approaching_vehicle.position.z = -13.0
+			approaching_vehicle.set("approach_speed", 0.0)
 
 func _mat(color: Color, metallic: float, roughness: float) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
