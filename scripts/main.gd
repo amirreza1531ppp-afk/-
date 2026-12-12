@@ -94,19 +94,19 @@ func _build_road() -> void:
 
 func _build_vehicles() -> void:
 	ego_vehicle = VehicleScript.new()
-	ego_vehicle.body_color = Color(0.62, 0.67, 0.72)
+	ego_vehicle.set("body_color", Color(0.62, 0.67, 0.72))
 	ego_vehicle.position = Vector3(-2.2, 0, 2.0)
 	add_child(ego_vehicle)
 
 	approaching_vehicle = VehicleScript.new()
-	approaching_vehicle.body_color = Color(0.16, 0.29, 0.43)
-	approaching_vehicle.is_approaching = true
-	approaching_vehicle.approach_speed = 0.0
+	approaching_vehicle.set("body_color", Color(0.16, 0.29, 0.43))
+	approaching_vehicle.set("is_approaching", true)
+	approaching_vehicle.set("approach_speed", 0.0)
 	approaching_vehicle.position = Vector3(2.1, 0, -12.0)
 	add_child(approaching_vehicle)
 
 func _on_door_request(open: bool) -> void:
-	var allowed: bool = ego_vehicle.request_door(open, safety.door_interlocked)
+	var allowed: bool = ego_vehicle.call("request_door", open, safety.door_interlocked)
 	if allowed:
 		door_open = open
 		dashboard.set_door_status("OPEN" if open else "CLOSED")
