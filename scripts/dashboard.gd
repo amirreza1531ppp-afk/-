@@ -190,7 +190,8 @@ func set_live_values(distance: float, speed: float, ttc: float = -1.0) -> void:
 func set_door_status(value: String) -> void:
 	door_value.text = value
 
-func set_target_summary(value: String) -> void:
+func set_target_summary(_value: String) -> void:
+	pass
 
 func _state_text(state: String) -> String:
 	var words: Dictionary = COPY[current_language]
