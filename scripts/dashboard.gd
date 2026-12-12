@@ -39,10 +39,16 @@ func _build_ui() -> void:
 	add_child(root)
 
 	var panel := PanelContainer.new()
-	panel.position = Vector2(24, 24)
-	panel.custom_minimum_size = Vector2(420, 470)
-	panel.size = Vector2(420, 470)
 	root.add_child(panel)
+	panel.custom_minimum_size = Vector2(0, 0)
+	_fit_mobile_panel(root, panel)
+	root.resized.connect(_fit_mobile_panel.bind(root, panel))
+
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.add_child(scroll)
 
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.018, 0.027, 0.041, 0.97)
@@ -56,8 +62,9 @@ func _build_ui() -> void:
 	panel.add_theme_stylebox_override("panel", style)
 
 	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 8)
-	panel.add_child(column)
+	scroll.add_child(column)
 
 	var header := HBoxContainer.new()
 	column.add_child(header)
@@ -109,20 +116,32 @@ func _build_ui() -> void:
 	door_button.pressed.connect(_toggle_demo_doors)
 	column.add_child(door_button)
 
-	var scenarios := HBoxContainer.new()
+	var scenarios := GridContainer.new()
+	scenarios.columns = 2
+	scenarios.add_theme_constant_override("h_separation", 6)
+	scenarios.add_theme_constant_override("v_separation", 6)
 	column.add_child(scenarios)
 	var labels := ["NORMAL", "TRAFFIC", "HIGH SPEED", "SENSOR FAULT"]
 	for i in range(1, 5):
 		var button := Button.new()
 		button.text = labels[i - 1]
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size.y = 30
+		button.custom_minimum_size = Vector2(0, 42)
 		button.add_theme_font_size_override("font_size", 9)
 		button.pressed.connect(func(index := i): scenario_requested.emit(index))
 		scenarios.add_child(button)
 
+func _fit_mobile_panel(root: Control, panel: PanelContainer) -> void:
+	var viewport_size := root.size
+	var panel_width := maxf(280.0, viewport_size.x - 24.0)
+	var panel_height := maxf(260.0, viewport_size.y - 24.0)
+	panel.position = Vector2(12.0, 12.0)
+	panel.size = Vector2(panel_width, panel_height)
+	panel.custom_minimum_size = Vector2(0.0, 0.0)
+
 func _toggle_demo_doors() -> void:
 	demo_doors_open = not demo_doors_open
+	door_button.text = "DEMO: CLOSE ALL DOORS" if demo_doors_open else COPY[current_language].open
 	door_request.emit(demo_doors_open)
 
 func _label(parent: Node, value: String, size: int, color: Color) -> Label:
