@@ -133,8 +133,8 @@ func _build_ui() -> void:
 
 func _fit_mobile_panel(root: Control, panel: PanelContainer) -> void:
 	var viewport_size := root.size
-	var panel_width := maxf(280.0, viewport_size.x - 24.0)
-	var panel_height := maxf(260.0, viewport_size.y - 24.0)
+	var panel_width := minf(560.0, maxf(280.0, viewport_size.x - 24.0))
+	var panel_height := minf(520.0, maxf(260.0, viewport_size.y - 24.0))
 	panel.position = Vector2(12.0, 12.0)
 	panel.size = Vector2(panel_width, panel_height)
 	panel.custom_minimum_size = Vector2(0.0, 0.0)
@@ -216,5 +216,5 @@ func _toggle_language() -> void:
 	speed_caption.text = words.speed
 	ttc_caption.text = words.ttc
 	door_caption.text = words.door
-	door_button.text = words.open
+	door_button.text = "DEMO: CLOSE ALL DOORS" if demo_doors_open else words.open
 	refresh(safety.state_name(), safety.state_reason())
